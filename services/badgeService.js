@@ -48,6 +48,7 @@ const checkAndAssignBadge = async (userId, milestoneType, currentValue) => {
             userId,
             badge: t._id,
             earnedAt: new Date(),
+            isNew: true,
         }));
 
         const assignedBadges = await Badges.insertMany(badgeDocs);
@@ -114,6 +115,7 @@ const checkAndAssignStreakBadge = async (userId, currentStreak, timezone) => {
             userId,
             badge: t._id,
             earnedAt: new Date(),
+            isNew: true,
         }));
 
         const assignedBadges = await Badges.insertMany(badgeDocs);
@@ -159,12 +161,18 @@ const getUserBadges = async (userId) => {
                 count: 0,
                 firstEarnedAt: b.earnedAt,
                 lastEarnedAt: b.earnedAt,
+                isNew: false,
+                newAssignmentIds: [],  // assignment _ids still unread (isNew: true)
             });
         }
         const entry = grouped.get(key);
         entry.count += 1;
         if (b.earnedAt < entry.firstEarnedAt) entry.firstEarnedAt = b.earnedAt;
         // lastEarnedAt is already the most recent (sorted desc above)
+        if (b.isNew) {
+            entry.isNew = true;
+            entry.newAssignmentIds.push(b._id);
+        }
     }
 
     // Sort by lastEarnedAt descending

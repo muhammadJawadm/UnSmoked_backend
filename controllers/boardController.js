@@ -304,10 +304,15 @@ exports.getTodayBoard = async (req, res) => {
         // Auto-assign streak badges and milestones whenever the user opens their board.
         // Fire both checks in parallel; failures are silenced inside each service.
         const streak = await getSmokeFreeStreak(userId, user.timezone, user.createdAt);
-        const [newBadges, newMilestones] = await Promise.all([
+        await Promise.all([
             checkAndAssignStreakBadge(userId, streak, user.timezone),
             checkAndAssignMilestone(userId, streak, user.timezone),
         ]);
+
+        // Return ALL unseen badges (isNew: true), not just the ones assigned this call.
+        // This way, if the app crashed before showing the celebration, it still shows next open.
+        const unseenBadges = await Badges.find({ userId, isNew: true })
+            .populate("badge", "title description imageUrl type conditionValue badgeNumber color special_card");
 
         res.status(200).json({
             success: true,
@@ -316,8 +321,7 @@ exports.getTodayBoard = async (req, res) => {
             activeChallenge: activeChallenge || null,
             lifetimeStats,
             smokeFreeStreak: streak,
-            newBadges: newBadges.length ? newBadges : undefined,
-            newMilestones: newMilestones.length ? newMilestones : undefined,
+            newBadges: unseenBadges.length ? unseenBadges : undefined,
         });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });

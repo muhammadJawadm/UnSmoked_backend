@@ -13,6 +13,7 @@ const {
     triggerBadgeCheck,
     manualAssignBadge,
     uploadBadgeImage,
+    dismissBadge,
 } = require("../controllers/badgeController");
 
 // Memory storage — file stays in buffer, no disk write
@@ -37,6 +38,7 @@ router.delete("/templates/:id", verifyToken, deleteBadgeTemplate);
 // ─── User Badge routes ──────────────────────────────────────────────────────
 router.get("/my-badges", verifyToken, getMyBadges);
 router.get("/user/:userId", verifyToken, getUserBadges);
+router.patch("/:id/seen", verifyToken, dismissBadge);
 
 // ─── Admin / Debug: manually trigger badge check ────────────────────────────
 router.post("/check", verifyToken, triggerBadgeCheck);

@@ -220,6 +220,38 @@ exports.manualAssignBadge = async (req, res) => {
     }
 };
 
+// ─── USER: Dismiss a new badge (mark isNew = false) ──────────────────────────
+
+/**
+ * PATCH /badges/:id/seen
+ * Marks a specific badge assignment as seen (isNew = false).
+ * Call this after showing the user their celebration screen.
+ * The badge must belong to the requesting user.
+ */
+exports.dismissBadge = async (req, res) => {
+    try {
+        const badge = await Badges.findOne({
+            _id: req.params.id,
+            userId: req.user.id,
+        });
+
+        if (!badge) {
+            return res.status(404).json({ success: false, message: "Badge not found" });
+        }
+
+        if (!badge.isNew) {
+            return res.status(200).json({ success: true, message: "Badge already seen", badge });
+        }
+
+        badge.isNew = false;
+        await badge.save();
+
+        res.status(200).json({ success: true, message: "Badge marked as seen", badge });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
 // ─── ADMIN: Upload badge image to Cloudinary ─────────────────────────────────
 
 exports.uploadBadgeImage = async (req, res) => {

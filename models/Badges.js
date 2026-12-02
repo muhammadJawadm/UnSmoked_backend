@@ -15,6 +15,12 @@ const badgeSchema = new mongoose.Schema({
     earnedAt: {
         type: Date,
         default: Date.now
+    },
+    // true when auto-assigned; app calls PATCH /badges/:id/seen to dismiss
+    isNew: {
+        type: Boolean,
+        default: false,
+        index: true
     }
 },
     { timestamps: true }
