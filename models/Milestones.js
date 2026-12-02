@@ -7,11 +7,18 @@ const milestoneSchema = new mongoose.Schema({
     },
     description: {
         type: String,
+        default: null
+    },
+    smoke_free_days: {
+        type: Number,
         required: true
     },
-    badge_image: {
-        type: String,
-    },
+    // Primary badge to display in milestone history cards
+    badgeTemplate: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "BadgeTemplate",
+        default: null
+    }
 }, { timestamps: true });
 
 module.exports = mongoose.model("Milestone", milestoneSchema);

@@ -10,7 +10,9 @@ const ChallengeParticipant = require("../models/ChallengeParticipant");
 const Challenge = require("../models/Challenges");
 const { enrichChallengeCreatorStats } = require("../utils/challengeUtils");
 const { getLocalToday } = require("../utils/timezone");
-const { getSmokeFreeStreaksBatch } = require("../utils/streak");
+const { getSmokeFreeStreak, getSmokeFreeStreaksBatch } = require("../utils/streak");
+const { checkAndAssignStreakBadge } = require("../services/badgeService");
+const { checkAndAssignMilestone } = require("../services/milestoneService");
 const isDuplicateKeyError = (error) => error && error.code === 11000;
 
 // Extends an existing challenge board's smokes array to match boardSize if it was
@@ -299,12 +301,23 @@ exports.getTodayBoard = async (req, res) => {
             }
         }
 
+        // Auto-assign streak badges and milestones whenever the user opens their board.
+        // Fire both checks in parallel; failures are silenced inside each service.
+        const streak = await getSmokeFreeStreak(userId, user.timezone, user.createdAt);
+        const [newBadges, newMilestones] = await Promise.all([
+            checkAndAssignStreakBadge(userId, streak, user.timezone),
+            checkAndAssignMilestone(userId, streak, user.timezone),
+        ]);
+
         res.status(200).json({
             success: true,
             personalBoard: dailyBoard,
             challengeBoard: challengeBoard || null,
             activeChallenge: activeChallenge || null,
             lifetimeStats,
+            smokeFreeStreak: streak,
+            newBadges: newBadges.length ? newBadges : undefined,
+            newMilestones: newMilestones.length ? newMilestones : undefined,
         });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });

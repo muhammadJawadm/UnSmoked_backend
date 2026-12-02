@@ -29,7 +29,21 @@ const badgeTemplateSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
+        },
+        badgeNumber: {
+            type: Number,
+            default: null,
+            sparse: true,
+        },
+        special_card: {
+            type: String,
+            default: null   // stores an image URL for the special card
+        },
+        color: {
+            type: String,
+            default: null
         }
+
     },
     { timestamps: true }
 );

@@ -1,6 +1,6 @@
 const BadgeTemplate = require("../models/BadgeTemplate");
 const Badges = require("../models/Badges");
-const { checkAndAssignBadge, getUserBadges } = require("../services/badgeService");
+const { checkAndAssignBadge, checkAndAssignStreakBadge, getUserBadges } = require("../services/badgeService");
 const { uploadToCloudinary } = require("../utils/cloudinary");
 
 // ─── ADMIN: Badge Template CRUD ──────────────────────────────────────────────
@@ -12,7 +12,7 @@ exports.createBadgeTemplate = async (req, res) => {
             return res.status(403).json({ success: false, message: "Admin access required" });
         }
 
-        const { title, description, imageUrl, type, conditionValue, isActive } = req.body;
+        const { title, description, imageUrl, type, special_card, conditionValue, isActive, color, badgeNumber } = req.body;
 
         if (!title || !imageUrl || !type || conditionValue === undefined) {
             return res.status(400).json({
@@ -26,8 +26,11 @@ exports.createBadgeTemplate = async (req, res) => {
             description: description ?? null,
             imageUrl,
             type,
+            special_card: special_card ?? null,  // image URL for the special card
             conditionValue,
             isActive: isActive !== undefined ? isActive : true,
+            color: color ?? null,
+            badgeNumber: badgeNumber ?? null,
         });
 
         res.status(201).json({
@@ -76,10 +79,10 @@ exports.updateBadgeTemplate = async (req, res) => {
             return res.status(403).json({ success: false, message: "Admin access required" });
         }
 
-        const { title, description, imageUrl, type, conditionValue, isActive } = req.body;
+        const { title, description, imageUrl, type, special_card, conditionValue, isActive, color, badgeNumber } = req.body;
         const template = await BadgeTemplate.findByIdAndUpdate(
             req.params.id,
-            { title, description, imageUrl, type, conditionValue, isActive },
+            { title, description, imageUrl, type, special_card, conditionValue, isActive, color, badgeNumber },
             { new: true, runValidators: true }
         );
 
